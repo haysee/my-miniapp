@@ -8,8 +8,8 @@ import pg from 'pg';
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
+const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID || '';
 const DATABASE_URL = process.env.DATABASE_URL || '';
-
 const pool = DATABASE_URL
   ? new pg.Pool({
       connectionString: DATABASE_URL,
@@ -111,6 +111,20 @@ function requireTelegram(req, res, next) {
   req.telegramUser = user;
   next();
 }
+function requireAdmin(req, res, next) {
+  if (
+    !ADMIN_TELEGRAM_ID ||
+    String(req.telegramUser.id) !== ADMIN_TELEGRAM_ID
+  ) {
+    return res.status(403).json({ ok: false, error: 'Forbidden' });
+  }
+
+  next();
+}
+
+app.get('/api/admin/check', requireTelegram, requireAdmin, (req, res) => {
+  res.json({ ok: true, isAdmin: true });
+});
 
 app.get('/api/state', requireTelegram, async (req, res) => {
   if (!pool) {
