@@ -53,7 +53,7 @@ export default function App(){
   <nav className="bottom-nav">{nav.map(n=><button className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span></button>)}</nav>
   <button className="photos-shortcut" onClick={()=>setTab('photos')} aria-label="Наши фото"><ImageIcon size={17}/></button>
   {toast&&<div className="toast">{toast}</div>}
-  <footer>{authStatus==='telegram'?'Telegram подключён':'Демо-режим'} · Создано с любовью <Heart size={12}/></footer>
+  <footer>{window.Telegram?.WebApp?.initData ? 'Telegram подключён' : 'Демо-режим'} · Создано с любовью <Heart size={12}/></footer>
  </div>
 }
 function PageTitle({eyebrow,title,subtitle}:{eyebrow:string;title:string;subtitle:string}){return <div className="page-title"><small>{eyebrow}</small><h1>{title} <span>♡</span></h1><p>{subtitle}</p></div>}
