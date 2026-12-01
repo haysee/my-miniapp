@@ -12,19 +12,62 @@ const initialTasks:Task[]=[
 ];
 const gifts=[{id:1,name:'Букет цветов',desc:'Цветы, которые выберешь ты',price:500,emoji:'💐',type:'Подарки'},{id:2,name:'Кофе и десерт',desc:'Твой любимый заказ',price:750,emoji:'☕',type:'Подарки'},{id:3,name:'Мягкая игрушка',desc:'Маленький уютный подарок',price:1000,emoji:'🧸',type:'Подарки'},{id:4,name:'Свидание-сюрприз',desc:'Вечер, который я организую',price:1500,emoji:'🥂',type:'Желания'},{id:5,name:'Перевод денег',desc:'Денежная награда — после подтверждения',price:3000,emoji:'♡',type:'Деньги'}];
 export default function App(){
- const telegramName=window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'любимая';
+const telegramName=window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'любимая';
+
+const [tab,setTab]=useState<Tab>('home');
+ const [balance,setBalance]=useState(1250);
+ const [tasks,setTasks]=useState(initialTasks);
+ const [requests,setRequests]=useState<string[]>([]);
+ const [cloudReady,setCloudReady]=useState(false);
+
  useEffect(()=>{
   const webApp=window.Telegram?.WebApp;
   if(!webApp) return;
   webApp.ready();
   webApp.expand();
-  if(webApp.initData){
-   fetch('/api/auth/telegram',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:webApp.initData})})
-    .catch(()=>{});
-  }
+  if(!webApp.initData) return;
+
+  const initData=webApp.initData;
+
+  fetch('/api/auth/telegram',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({initData})
+  })
+   .then(response=>{
+    if(!response.ok) throw new Error('Telegram authentication failed');
+    return fetch('/api/state',{
+     headers:{'x-telegram-init-data':initData}
+    });
+   })
+   .then(async response=>{
+    if(!response.ok) throw new Error('Could not load saved state');
+    const data=await response.json();
+
+    if(data.state){
+     if(Number.isFinite(data.state.balance)) setBalance(data.state.balance);
+     if(Array.isArray(data.state.tasks)) setTasks(data.state.tasks);
+     if(Array.isArray(data.state.requests)) setRequests(data.state.requests);
+    }
+    setCloudReady(true);
+   })
+   .catch(error=>console.error('Amoria cloud load failed:',error));
  },[]);
- const [tab,setTab]=useState<Tab>('home'); const [balance,setBalance]=useState(1250);
- const [tasks,setTasks]=useState(initialTasks); const [requests,setRequests]=useState<string[]>([]);
+
+ useEffect(()=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!cloudReady || !initData) return;
+
+  fetch('/api/state',{
+   method:'PUT',
+   headers:{
+    'Content-Type':'application/json',
+    'x-telegram-init-data':initData
+   },
+   body:JSON.stringify({state:{balance,tasks,requests}})
+  }).catch(error=>console.error('Amoria cloud save failed:',error));
+ },[balance,tasks,requests,cloudReady]);
+
  const [filter,setFilter]=useState('Все'); const [shopFilter,setShopFilter]=useState('Все');
  const [toast,setToast]=useState('');
  const completed=tasks.filter(t=>t.status==='done').length;
