@@ -3,10 +3,19 @@ import express from 'express';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import pg from 'pg';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
+const DATABASE_URL = process.env.DATABASE_URL || '';
+
+const pool = DATABASE_URL
+  ? new pg.Pool({
+      connectionString: DATABASE_URL,
+      ssl: { rejectUnauthorized: false }
+    })
+  : null;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 app.use(express.json({limit:'1mb'}));
 
