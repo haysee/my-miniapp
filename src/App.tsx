@@ -1,0 +1,60 @@
+import {useEffect,useMemo,useState} from 'react';
+import {Heart,Coins,Gift,Check,Camera,Star,House,ClipboardList,ShoppingBag,Trophy,UserRound,ArrowRight,Plus,LockKeyhole,Bell,Image as ImageIcon} from 'lucide-react';
+
+type Tab='home'|'tasks'|'shop'|'achievements'|'photos'|'profile';
+declare global { interface Window { Telegram?: { WebApp?: { initData:string; initDataUnsafe:{user?:{id:number;first_name:string;username?:string;photo_url?:string}}; ready:()=>void; expand:()=>void; colorScheme?:string; } } } }
+type Task={id:number;title:string;description:string;reward:number;tag:string;status:'new'|'pending'|'done';};
+const initialTasks:Task[]=[
+{id:1,title:'Приготовить любимый кофе',description:'Небольшой ритуал для хорошего утра',reward:100,tag:'Лёгкое',status:'new'},
+{id:2,title:'Отправить милое фото',description:'Поймать красивый момент сегодняшнего дня',reward:150,tag:'Нежность',status:'new'},
+{id:3,title:'Устроить совместную прогулку',description:'Хотя бы 20 минут только для нас',reward:200,tag:'Вместе',status:'new'},
+{id:4,title:'Написать, за что ты меня любишь',description:'Можно коротко. Главное — от сердца',reward:300,tag:'Особенное',status:'new'}
+];
+const gifts=[{id:1,name:'Букет цветов',desc:'Цветы, которые выберешь ты',price:500,emoji:'💐',type:'Подарки'},{id:2,name:'Кофе и десерт',desc:'Твой любимый заказ',price:750,emoji:'☕',type:'Подарки'},{id:3,name:'Мягкая игрушка',desc:'Маленький уютный подарок',price:1000,emoji:'🧸',type:'Подарки'},{id:4,name:'Свидание-сюрприз',desc:'Вечер, который я организую',price:1500,emoji:'🥂',type:'Желания'},{id:5,name:'Перевод денег',desc:'Денежная награда — после подтверждения',price:3000,emoji:'♡',type:'Деньги'}];
+export default function App(){
+ const telegramName=window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'любимая';
+ useEffect(()=>{
+  const webApp=window.Telegram?.WebApp;
+  if(!webApp) return;
+  webApp.ready();
+  webApp.expand();
+  if(webApp.initData){
+   fetch('/api/auth/telegram',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:webApp.initData})})
+    .catch(()=>{});
+  }
+ },[]);
+ const [tab,setTab]=useState<Tab>('home'); const [balance,setBalance]=useState(1250);
+ const [tasks,setTasks]=useState(initialTasks); const [requests,setRequests]=useState<string[]>([]);
+ const [filter,setFilter]=useState('Все'); const [shopFilter,setShopFilter]=useState('Все');
+ const [toast,setToast]=useState('');
+ const completed=tasks.filter(t=>t.status==='done').length;
+ const progress=Math.min(100,Math.round((completed/5)*100));
+ const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2300)};
+ const submitTask=(id:number)=>{setTasks(old=>old.map(t=>t.id===id?{...t,status:'pending'}:t));showToast('Отправлено на проверку ♡')};
+ const claimGift=(g:typeof gifts[number])=>{if(balance<g.price){showToast('Пока не хватает монет');return;}setBalance(b=>b-g.price);setRequests(r=>[...r,g.name]);showToast('Заявка отправлена — скоро будет сюрприз ♡')};
+ const visibleTasks=useMemo(()=>tasks.filter(t=>filter==='Все'||t.tag===filter),[tasks,filter]);
+ const nav=[{id:'home' as Tab,label:'Главная',icon:House},{id:'tasks' as Tab,label:'Задания',icon:ClipboardList},{id:'shop' as Tab,label:'Магазин',icon:ShoppingBag},{id:'achievements' as Tab,label:'Награды',icon:Trophy},{id:'profile' as Tab,label:'Профиль',icon:UserRound}];
+ return <div className="app">
+  <header className="header"><div className="brandmark"><Heart size={17}/></div><div className="brand"><b>Amoria</b><span>НАШ МАЛЕНЬКИЙ МИР</span></div><button className="icon-btn" onClick={()=>showToast('Уведомления появятся здесь')}><Bell size={18}/></button></header>
+  <main>
+   {tab==='home'&&<><section className="welcome"><div className="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Привет, {telegramName} <span>♡</span></h1><p>Маленькие задания. Приятные сюрпризы. Много поводов улыбнуться.</p><div className="welcome-bottom"><div><small>ТВОЙ БАЛАНС</small><strong><Coins size={22}/>{balance.toLocaleString('ru-RU')} <em>монет</em></strong></div><div className="level"><span>УРОВЕНЬ 3</span><b>750 / 1 000 XP</b><div className="bar"><i style={{width:'75%'}}/></div></div></div></section>
+    <div className="section-title"><div><small>ТВОЙ ПРОГРЕСС</small><h2>Каждый день — особенный</h2></div><span className="muted">{completed}/5</span></div>
+    <section className="progress-card"><div className="progress-line"><span>Выполнено заданий</span><b>{completed} из 5</b></div><div className="bar"><i style={{width:progress+'%'}}/></div><p>{completed?'Ты отлично справляешься. Так держать ♡':'Начни с небольшого задания — и заработай первые монетки.'}</p></section>
+    <div className="section-title"><div><small>НА СЕГОДНЯ</small><h2>Твои задания</h2></div><button className="link-btn" onClick={()=>setTab('tasks')}>Все задания <ArrowRight size={14}/></button></div>
+    <div className="task-stack">{tasks.slice(0,2).map(t=><TaskCard key={t.id} task={t} onClick={()=>submitTask(t.id)}/>)}</div>
+    <section className="secret"><div className="secret-icon"><Gift/></div><div><small>НЕБОЛЬШОЙ СЕКРЕТ</small><h3>Для тебя кое-что приготовлено</h3><p>Загляни в магазин, когда накопишь монетки.</p></div><span>♡</span></section>
+   </>}
+   {tab==='tasks'&&<><PageTitle eyebrow="ТВОИ ПРИКЛЮЧЕНИЯ" title="Задания" subtitle="Выбирай то, что хочется выполнить сегодня."/><div className="chips">{['Все','Лёгкое','Нежность','Вместе','Особенное'].map(x=><button className={filter===x?'selected':''} onClick={()=>setFilter(x)}>{x}</button>)}</div><div className="task-stack">{visibleTasks.map(t=><TaskCard key={t.id} task={t} onClick={()=>submitTask(t.id)}/>)}</div></>}
+   {tab==='shop'&&<><PageTitle eyebrow="МАЛЕНЬКИЕ РАДОСТИ" title="Магазин" subtitle="Обменивай монетки на подарки и желания."/><div className="balance-strip"><Coins/><b>{balance.toLocaleString('ru-RU')}</b><span>монет доступно</span></div><div className="chips">{['Все','Подарки','Желания','Деньги'].map(x=><button className={shopFilter===x?'selected':''} onClick={()=>setShopFilter(x)}>{x}</button>)}</div><div className="gift-grid">{gifts.filter(g=>shopFilter==='Все'||g.type===shopFilter).map(g=><article className="gift-card"><div className="gift-photo">{g.emoji}</div><h3>{g.name}</h3><p>{g.desc}</p><div className="gift-foot"><b><Coins size={15}/>{g.price.toLocaleString('ru-RU')}</b><button onClick={()=>claimGift(g)}>Выбрать</button></div></article>)}</div><p className="fineprint"><LockKeyhole size={14}/> Денежные награды и подарки подтверждаются администратором вручную.</p></>}
+   {tab==='achievements'&&<><PageTitle eyebrow="ТВОИ МАЛЕНЬКИЕ ПОБЕДЫ" title="Достижения" subtitle="Каждый шаг заслуживает внимания."/><div className="achievement-hero"><div className="medal"><Heart size={30}/></div><div><small>ТВОЙ ТЕКУЩИЙ УРОВЕНЬ</small><h2>Нежная душа</h2><p>Уровень 3 · 750 / 1 000 XP</p></div></div>{[{e:'✦',n:'Первые шаги',d:'Выполни 5 заданий',p:'0 / 5',r:'+100 монет'},{e:'♡',n:'Романтик',d:'Открой 10 особенных заданий',p:'2 / 10',r:'+200 монет'},{e:'✧',n:'Коллекционер моментов',d:'Добавь 5 фотографий',p:'0 / 5',r:'+300 монет'}].map(a=><div className="achievement-row"><div className="achievement-icon">{a.e}</div><div className="achievement-copy"><b>{a.n}</b><p>{a.d}</p><small>{a.p}</small></div><strong>{a.r}</strong></div>)}</>}
+   {tab==='photos'&&<><PageTitle eyebrow="НАША ИСТОРИЯ" title="Наши моменты" subtitle="Место для фотографий и воспоминаний."/><div className="photo-grid"><div className="photo-tile photo-one">♡<small>наши моменты</small></div><div className="photo-tile photo-two">✿</div><div className="photo-tile photo-three">☼</div><button className="add-photo" onClick={()=>showToast('Загрузка фото появится после подключения хранилища')}><Plus/> Добавить фото</button></div></>}
+   {tab==='profile'&&<><PageTitle eyebrow="ТВОЙ ПРОФИЛЬ" title="Любимая ♡" subtitle="Главный человек этой маленькой вселенной."/><div className="profile-card"><div className="profile-avatar">♡</div><h2>{telegramName}</h2><p>Участница Amoria с любовью</p><div className="profile-stats"><div><b>{balance.toLocaleString('ru-RU')}</b><small>монет</small></div><div><b>3</b><small>уровень</small></div><div><b>{completed}</b><small>заданий</small></div></div></div><div className="section-title"><h2>Заявки и награды</h2></div>{requests.length?requests.map(r=><div className="request-row"><Gift size={17}/>{r}<span>На проверке</span></div>):<div className="empty-state">Пока нет заявок. Самое время выбрать награду ♡</div>}</>}
+  </main>
+  <nav className="bottom-nav">{nav.map(n=><button className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span></button>)}</nav>
+  <button className="photos-shortcut" onClick={()=>setTab('photos')} aria-label="Наши фото"><ImageIcon size={17}/></button>
+  {toast&&<div className="toast">{toast}</div>}
+  <footer>{authStatus==='telegram'?'Telegram подключён':'Демо-режим'} · Создано с любовью <Heart size={12}/></footer>
+ </div>
+}
+function PageTitle({eyebrow,title,subtitle}:{eyebrow:string;title:string;subtitle:string}){return <div className="page-title"><small>{eyebrow}</small><h1>{title} <span>♡</span></h1><p>{subtitle}</p></div>}
+function TaskCard({task,onClick}:{task:Task;onClick:()=>void}){return <article className="task-card"><div className="task-thumb">{task.tag==='Лёгкое'?'☕':task.tag==='Нежность'?'♡':task.tag==='Вместе'?'☼':'✉'}</div><div className="task-info"><div className="task-meta">{task.tag} <span>·</span> <Coins size={13}/>{task.reward}</div><h3>{task.title}</h3><p>{task.description}</p><button disabled={task.status!=='new'} className={task.status==='new'?'task-action':'task-pending'} onClick={onClick}>{task.status==='new'?'Выполнено — отправить':task.status==='pending'?'На проверке':'Выполнено'} {task.status==='new'?<ArrowRight size={13}/>:<Check size={13}/>}</button></div></article>}
