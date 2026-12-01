@@ -122,65 +122,149 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-app.get('/api/admin/check', requireTelegram, requireAdmin, (req, res) => {
-  res.json({ ok: true, isAdmin: true });
-});
+const SHARED_ID = 'amoria_shared';
 
-app.get('/api/state', requireTelegram, async (req, res) => {
-  if (!pool) {
-    return res.status(503).json({ ok: false, error: 'Database unavailable' });
-  }
+const DEFAULT_STATE = {
+  balance: 1250,
+  tasks: [
+    {id:1,title:'Приготовить любимый кофе',description:'Небольшой ритуал для хорошего утра',reward:100,tag:'Лёгкое',status:'new'},
+    {id:2,title:'Отправить милое фото',description:'Поймать красивый момент сегодняшнего дня',reward:150,tag:'Нежность',status:'new'},
+    {id:3,title:'Устроить совместную прогулку',description:'Хотя бы 20 минут только для нас',reward:200,tag:'Вместе',status:'new'},
+    {id:4,title:'Написать, за что ты меня любишь',description:'Можно коротко. Главное — от сердца',reward:300,tag:'Особенное',status:'new'}
+  ],
+  requests: []
+};
 
+async function updateSharedState(change) {
+  const client = await pool.connect();
   try {
-    const result = await pool.query(
-      'SELECT state FROM user_app_state WHERE telegram_user_id = $1',
-      [String(req.telegramUser.id)]
+    await client.query('BEGIN');
+    const result = await client.query(
+      'SELECT state FROM user_app_state WHERE telegram_user_id = $1 FOR UPDATE',
+      [SHARED_ID]
     );
+    const current = result.rows[0]?.state ?? DEFAULT_STATE;
+    const updated = await change(current);
 
-    res.json({ ok: true, state: result.rows[0]?.state ?? null });
-  } catch (error) {
-    console.error('Load state error:', error);
-    res.status(500).json({ ok: false, error: 'Could not load state' });
-  }
-});
-
-app.put('/api/state', requireTelegram, async (req, res) => {
-  if (!pool) {
-    return res.status(503).json({ ok: false, error: 'Database unavailable' });
-  }
-
-  const state = req.body?.state;
-
-  if (
-    !state ||
-    !Number.isFinite(state.balance) ||
-    state.balance < 0 ||
-    !Array.isArray(state.tasks) ||
-    !Array.isArray(state.requests)
-  ) {
-    return res.status(400).json({ ok: false, error: 'Invalid state' });
-  }
-
-  try {
-    await pool.query(
+    await client.query(
       `INSERT INTO user_app_state (telegram_user_id, state)
        VALUES ($1, $2::jsonb)
        ON CONFLICT (telegram_user_id)
        DO UPDATE SET state = EXCLUDED.state, updated_at = now()`,
-      [
-        String(req.telegramUser.id),
-        JSON.stringify({
-          balance: state.balance,
-          tasks: state.tasks,
-          requests: state.requests
-        })
-      ]
+      [SHARED_ID, JSON.stringify(updated)]
     );
-
-    res.json({ ok: true, saved: true });
+    await client.query('COMMIT');
+    return updated;
   } catch (error) {
-    console.error('Save state error:', error);
-    res.status(500).json({ ok: false, error: 'Could not save state' });
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+app.get('/api/admin/check', requireTelegram, requireAdmin, (req, res) => {
+  res.json({ok:true,isAdmin:true});
+});
+
+app.get('/api/state', requireTelegram, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT state FROM user_app_state WHERE telegram_user_id = $1',
+      [SHARED_ID]
+    );
+    res.json({ok:true,state:result.rows[0]?.state ?? DEFAULT_STATE});
+  } catch (error) {
+    res.status(500).json({ok:false,error:'Could not load state'});
+  }
+});
+
+app.post('/api/tasks/:id/submit', requireTelegram, async (req, res) => {
+  try {
+    const state = await updateSharedState(current => {
+      const task = current.tasks.find(t => t.id === Number(req.params.id));
+      if (!task || task.status !== 'new') {
+        const error = new Error('Задание уже отправлено или не найдено');
+        error.status = 400;
+        throw error;
+      }
+      task.status = 'pending';
+      return current;
+    });
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(error.status || 500).json({ok:false,error:error.message});
+  }
+});
+
+app.get('/api/admin/state', requireTelegram, requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT state FROM user_app_state WHERE telegram_user_id = $1',
+      [SHARED_ID]
+    );
+    res.json({ok:true,state:result.rows[0]?.state ?? DEFAULT_STATE});
+  } catch (error) {
+    res.status(500).json({ok:false,error:'Could not load admin state'});
+  }
+});
+
+app.post('/api/admin/tasks', requireTelegram, requireAdmin, async (req, res) => {
+  const {title,description,reward,tag} = req.body || {};
+  if (
+    typeof title !== 'string' || !title.trim() ||
+    typeof description !== 'string' ||
+    !Number.isInteger(reward) || reward < 1 || reward > 100000 ||
+    typeof tag !== 'string' || !tag.trim()
+  ) {
+    return res.status(400).json({ok:false,error:'Проверь поля задания'});
+  }
+
+  try {
+    const state = await updateSharedState(current => {
+      const id = Math.max(0,...current.tasks.map(t => Number(t.id) || 0)) + 1;
+      current.tasks.push({id,title:title.trim(),description:description.trim(),reward,tag:tag.trim(),status:'new'});
+      return current;
+    });
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(500).json({ok:false,error:'Could not add task'});
+  }
+});
+
+app.post('/api/admin/tasks/:id/approve', requireTelegram, requireAdmin, async (req, res) => {
+  try {
+    const state = await updateSharedState(current => {
+      const task = current.tasks.find(t => t.id === Number(req.params.id));
+      if (!task || task.status !== 'pending') {
+        const error = new Error('Задание не ожидает проверки');
+        error.status = 400;
+        throw error;
+      }
+      task.status = 'done';
+      current.balance += task.reward;
+      return current;
+    });
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(error.status || 500).json({ok:false,error:error.message});
+  }
+});
+
+app.post('/api/admin/balance', requireTelegram, requireAdmin, async (req, res) => {
+  const amount = req.body?.amount;
+  if (!Number.isInteger(amount) || amount < 1 || amount > 1000000) {
+    return res.status(400).json({ok:false,error:'Укажи корректное количество монет'});
+  }
+
+  try {
+    const state = await updateSharedState(current => {
+      current.balance += amount;
+      return current;
+    });
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(500).json({ok:false,error:'Could not update balance'});
   }
 });
 if(process.env.NODE_ENV==='production'){
