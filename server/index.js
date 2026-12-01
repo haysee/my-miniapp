@@ -46,9 +46,98 @@ app.post('/api/auth/telegram',(req,res)=>{
   if(!user) return res.status(401).json({ok:false,error:'Invalid or expired Telegram initData'});
   return res.json({ok:true,user});
 });
+function requireTelegram(req, res, next) {
+  const initData = req.get('x-telegram-init-data') || '';
+  const user = validateTelegramInitData(initData, BOT_TOKEN);
+
+  if (!user) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+
+  req.telegramUser = user;
+  next();
+}
+
+app.get('/api/state', requireTelegram, async (req, res) => {
+  if (!pool) {
+    return res.status(503).json({ ok: false, error: 'Database unavailable' });
+  }
+
+  try {
+    const result = await pool.query(
+      'SELECT state FROM user_app_state WHERE telegram_user_id = $1',
+      [String(req.telegramUser.id)]
+    );
+
+    res.json({ ok: true, state: result.rows[0]?.state ?? null });
+  } catch (error) {
+    console.error('Load state error:', error);
+    res.status(500).json({ ok: false, error: 'Could not load state' });
+  }
+});
+
+app.put('/api/state', requireTelegram, async (req, res) => {
+  if (!pool) {
+    return res.status(503).json({ ok: false, error: 'Database unavailable' });
+  }
+
+  const state = req.body?.state;
+
+  if (
+    !state ||
+    !Number.isFinite(state.balance) ||
+    state.balance < 0 ||
+    !Array.isArray(state.tasks) ||
+    !Array.isArray(state.requests)
+  ) {
+    return res.status(400).json({ ok: false, error: 'Invalid state' });
+  }
+
+  try {
+    await pool.query(
+      `INSERT INTO user_app_state (telegram_user_id, state)
+       VALUES ($1, $2::jsonb)
+       ON CONFLICT (telegram_user_id)
+       DO UPDATE SET state = EXCLUDED.state, updated_at = now()`,
+      [
+        String(req.telegramUser.id),
+        JSON.stringify({
+          balance: state.balance,
+          tasks: state.tasks,
+          requests: state.requests
+        })
+      ]
+    );
+
+    res.json({ ok: true, saved: true });
+  } catch (error) {
+    console.error('Save state error:', error);
+    res.status(500).json({ ok: false, error: 'Could not save state' });
+  }
+});
 if(process.env.NODE_ENV==='production'){
   const dist=path.resolve(__dirname,'../dist');
   app.use(express.static(dist));
   app.get(/.*/,(_req,res)=>res.sendFile(path.join(dist,'index.html')));
 }
-app.listen(PORT,()=>console.log(`Amoria server listening on :${PORT}`));
+async function start() {
+  if (pool) {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS user_app_state (
+        telegram_user_id TEXT PRIMARY KEY,
+        state JSONB NOT NULL DEFAULT '{}'::jsonb,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `);
+    console.log('Amoria database connected');
+  }
+
+  app.listen(PORT, () => {
+    console.log(`Amoria server listening on :${PORT}`);
+  });
+}
+
+start().catch(error => {
+  console.error('Startup error:', error);
+  process.exit(1);
+});
