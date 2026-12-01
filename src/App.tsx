@@ -19,7 +19,13 @@ const [tab,setTab]=useState<Tab>('home');
  const [tasks,setTasks]=useState(initialTasks);
  const [requests,setRequests]=useState<string[]>([]);
  const [cloudReady,setCloudReady]=useState(false);
-const [isAdmin,setIsAdmin]=useState(false);
+const [adminOpen,setAdminOpen]=useState(false);
+const [adminTasks,setAdminTasks]=useState<Task[]>([]);
+const [newTaskTitle,setNewTaskTitle]=useState('');
+const [newTaskDescription,setNewTaskDescription]=useState('');
+const [newTaskReward,setNewTaskReward]=useState('100');
+const [newTaskTag,setNewTaskTag]=useState('Лёгкое');
+const [topUpAmount,setTopUpAmount]=useState('100');
 
 useEffect(()=>{
   const initData=window.Telegram?.WebApp?.initData;
