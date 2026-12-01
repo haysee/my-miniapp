@@ -21,7 +21,8 @@
     "express": "latest",
     "dotenv": "latest"
   },
-  "devDependencies": {
-    "concurrently": "latest"
-  }
+ "devDependencies": {
+  "concurrently": "latest",
+  "@types/react": "latest",
+  "@types/react-dom": "latest"
 }
