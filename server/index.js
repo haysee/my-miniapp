@@ -40,6 +40,60 @@ function validateTelegramInitData(initData, botToken) {
   if (!user?.id) return null;
   return {id:user.id,first_name:user.first_name || '',username:user.username || null,auth_date:authDate};
 }
+async function startTelegramPolling() {
+  if (!BOT_TOKEN) return;
+
+  let offset = 0;
+  const api = (method) =>
+    `https://api.telegram.org/bot${BOT_TOKEN}/${method}`;
+
+  while (true) {
+    try {
+      const response = await fetch(
+        api(`getUpdates?timeout=25&offset=${offset}`)
+      );
+      const data = await response.json();
+
+      if (!data.ok) throw new Error(data.description);
+
+      for (const update of data.result || []) {
+        offset = update.update_id + 1;
+
+        const message = update.message;
+        if (!message?.text) continue;
+
+        const command = message.text.split(' ')[0].split('@')[0];
+        if (command !== '/start') continue;
+
+        await fetch(api('sendMessage'), {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: message.chat.id,
+            text:
+              '💌 Привет, бусь!\n\n' +
+              'Я сделал для нас маленький мир, полный сюрпризов, заданий и подарков.\n' +
+              'Выполняй задания, собирай монетки и обменивай их на маленькие радости.\n\n' +
+              'Я тебя очень люблю, родная! ❤️',
+            reply_markup: {
+              inline_keyboard: [[
+                {
+                  text: '💗 Открыть Amoria',
+                  web_app: {
+                    url: 'https://my-miniapp-479m.onrender.com'
+                  }
+                }
+              ]]
+            }
+          })
+        });
+      }
+    } catch (error) {
+      console.error('Telegram polling error:', error.message);
+      await new Promise(resolve => setTimeout(resolve, 5000));
+    }
+  }
+}
 app.get('/api/health',(_req,res)=>res.json({ok:true,telegramConfigured:Boolean(BOT_TOKEN)}));
 app.post('/api/auth/telegram',(req,res)=>{
   const user=validateTelegramInitData(req.body?.initData,BOT_TOKEN);
