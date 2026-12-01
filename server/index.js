@@ -186,9 +186,10 @@ async function start() {
     console.log('Amoria database connected');
   }
 
-  app.listen(PORT, () => {
-    console.log(`Amoria server listening on :${PORT}`);
-  });
+app.listen(PORT, () => {
+  console.log(`Amoria server listening on :${PORT}`);
+  startTelegramPolling();
+});
 }
 
 start().catch(error => {
