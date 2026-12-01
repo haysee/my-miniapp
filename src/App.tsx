@@ -69,13 +69,36 @@ useEffect(()=>{
  },[]);
 
 
-
  const [filter,setFilter]=useState('Все'); const [shopFilter,setShopFilter]=useState('Все');
  const [toast,setToast]=useState('');
  const completed=tasks.filter(t=>t.status==='done').length;
  const progress=Math.min(100,Math.round((completed/5)*100));
  const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2300)};
- const submitTask=(id:number)=>{setTasks(old=>old.map(t=>t.id===id?{...t,status:'pending'}:t));showToast('Отправлено на проверку ♡')};
+
+const submitTask=async(id:number)=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData){
+    showToast('Открой Amoria через Telegram ♡');
+    return;
+  }
+  try{
+    const response=await fetch(`/api/tasks/${id}/submit`,{
+      method:'POST',
+      headers:{'x-telegram-init-data':initData}
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Не удалось отправить задание');
+    if(data.state){
+      setBalance(data.state.balance);
+      setTasks(data.state.tasks);
+      setRequests(data.state.requests || []);
+    }
+    showToast('Отправлено на проверку ♡');
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка отправки');
+  }
+};
+
  const claimGift=(g:typeof gifts[number])=>{if(balance<g.price){showToast('Пока не хватает монет');return;}setBalance(b=>b-g.price);setRequests(r=>[...r,g.name]);showToast('Заявка отправлена — скоро будет сюрприз ♡')};
  const visibleTasks=useMemo(()=>tasks.filter(t=>filter==='Все'||t.tag===filter),[tasks,filter]);
  const nav=[{id:'home' as Tab,label:'Главная',icon:House},{id:'tasks' as Tab,label:'Задания',icon:ClipboardList},{id:'shop' as Tab,label:'Магазин',icon:ShoppingBag},{id:'achievements' as Tab,label:'Награды',icon:Trophy},{id:'profile' as Tab,label:'Профиль',icon:UserRound}];
