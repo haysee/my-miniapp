@@ -19,7 +19,21 @@ const [tab,setTab]=useState<Tab>('home');
  const [tasks,setTasks]=useState(initialTasks);
  const [requests,setRequests]=useState<string[]>([]);
  const [cloudReady,setCloudReady]=useState(false);
+const [isAdmin,setIsAdmin]=useState(false);
 
+useEffect(()=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData) return;
+
+  fetch('/api/admin/check',{
+    headers:{'x-telegram-init-data':initData}
+  })
+    .then(response=>{
+      if(response.ok) setIsAdmin(true);
+    })
+    .catch(error=>console.error('Admin check failed:',error));
+},[]);
+ 
  useEffect(()=>{
   const webApp=window.Telegram?.WebApp;
   if(!webApp) return;
