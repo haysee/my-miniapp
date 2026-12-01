@@ -68,19 +68,7 @@ useEffect(()=>{
    .catch(error=>console.error('Amoria cloud load failed:',error));
  },[]);
 
- useEffect(()=>{
-  const initData=window.Telegram?.WebApp?.initData;
-  if(!cloudReady || !initData) return;
 
-  fetch('/api/state',{
-   method:'PUT',
-   headers:{
-    'Content-Type':'application/json',
-    'x-telegram-init-data':initData
-   },
-   body:JSON.stringify({state:{balance,tasks,requests}})
-  }).catch(error=>console.error('Amoria cloud save failed:',error));
- },[balance,tasks,requests,cloudReady]);
 
  const [filter,setFilter]=useState('Все'); const [shopFilter,setShopFilter]=useState('Все');
  const [toast,setToast]=useState('');
