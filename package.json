@@ -19,7 +19,8 @@
     "react-dom": "latest",
     "lucide-react": "latest",
     "express": "latest",
-    "dotenv": "latest"
+   "dotenv": "latest",
+"pg": "latest"
   },
  "devDependencies": {
   "concurrently": "latest",
