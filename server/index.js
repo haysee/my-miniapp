@@ -257,7 +257,6 @@ app.post('/api/gifts/claim', requireTelegram, async (req, res) => {
       error:error.message || 'Не удалось оформить заявку'
     });
   }
-});
 });app.post('/api/admin/gifts/:id/complete', requireTelegram, requireAdmin, async (req, res) => {
   try {
     const state = await updateSharedState(current => {
