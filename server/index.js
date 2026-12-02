@@ -205,13 +205,7 @@ app.post('/api/tasks/:id/submit', requireTelegram, async (req, res) => {
   }
 });
 
-const GIFT_CATALOG = [
-  {id:1,name:'Букет цветов',price:500},
-  {id:2,name:'Кофе и десерт',price:750},
-  {id:3,name:'Мягкая игрушка',price:1000},
-  {id:4,name:'Свидание-сюрприз',price:1500},
-  {id:5,name:'Перевод денег',price:3000}
-];
+
 
 app.post('/api/gifts/claim', requireTelegram, async (req, res) => {
   const gift = GIFT_CATALOG.find(g => g.id === Number(req.body?.giftId));
