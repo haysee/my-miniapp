@@ -235,7 +235,10 @@ const addTask=async()=>{
    {tab==='profile'&&<><PageTitle eyebrow="ТВОЙ ПРОФИЛЬ" title="Любимая ♡" subtitle="Главный человек этой маленькой вселенной."/>{isAdmin&&(
   <button
     className="task-action"
-    onClick={()=>showToast('Админ-панель скоро откроется ♡')}
+    onClick={()=>{
+  setAdminOpen(true);
+  loadAdminState();
+}}
   >
     ⚙️ Админ-панель
   </button>
