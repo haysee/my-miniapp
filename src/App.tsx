@@ -242,7 +242,39 @@ const addTask=async()=>{
   >
     ⚙️ Админ-панель
   </button>
-)}<div className="profile-card"><div className="profile-avatar">♡</div><h2>{telegramName}</h2><p>Участница Amoria с любовью</p><div className="profile-stats"><div><b>{balance.toLocaleString('ru-RU')}</b><small>монет</small></div><div><b>3</b><small>уровень</small></div><div><b>{completed}</b><small>заданий</small></div></div></div><div className="section-title"><h2>Заявки и награды</h2></div>{requests.length?requests.map(r=><div className="request-row"><Gift size={17}/>{r}<span>На проверке</span></div>):<div className="empty-state">Пока нет заявок. Самое время выбрать награду ♡</div>}</>}
+{adminOpen&&isAdmin&&(
+  <section className="progress-card">
+    <div className="section-title">
+      <h2>Админ-панель</h2>
+      <button className="link-btn" onClick={()=>setAdminOpen(false)}>Закрыть</button>
+    </div>
+
+    <h3>Задания на проверке</h3>
+    {adminTasks.filter(t=>t.status==='pending').length ? adminTasks.filter(t=>t.status==='pending').map(t=>(
+      <div className="request-row" key={t.id}>
+        <div><b>{t.title}</b><p>{t.description} · {t.reward} монет</p></div>
+        <button className="task-action" onClick={()=>approveTask(t.id)}>Одобрить</button>
+      </div>
+    )) : <p className="empty-state">Пока нет заданий на проверке ♡</p>}
+
+    <div className="section-title"><h2>Добавить задание</h2></div>
+    <input value={newTaskTitle} onChange={e=>setNewTaskTitle(e.target.value)} placeholder="Название задания"/>
+    <textarea value={newTaskDescription} onChange={e=>setNewTaskDescription(e.target.value)} placeholder="Описание задания"/>
+    <input type="number" value={newTaskReward} onChange={e=>setNewTaskReward(e.target.value)} placeholder="Награда в монетах"/>
+    <select value={newTaskTag} onChange={e=>setNewTaskTag(e.target.value)}>
+      <option>Лёгкое</option>
+      <option>Нежность</option>
+      <option>Вместе</option>
+      <option>Особенное</option>
+    </select>
+    <button className="task-action" onClick={addTask}>Добавить задание</button>
+
+    <div className="section-title"><h2>Пополнить монеты</h2></div>
+    <input type="number" value={topUpAmount} onChange={e=>setTopUpAmount(e.target.value)} placeholder="Количество монет"/>
+    <button className="task-action" onClick={topUpBalance}>Начислить монеты</button>
+  </section>
+)}
+ )}<div className="profile-card"><div className="profile-avatar">♡</div><h2>{telegramName}</h2><p>Участница Amoria с любовью</p><div className="profile-stats"><div><b>{balance.toLocaleString('ru-RU')}</b><small>монет</small></div><div><b>3</b><small>уровень</small></div><div><b>{completed}</b><small>заданий</small></div></div></div><div className="section-title"><h2>Заявки и награды</h2></div>{requests.length?requests.map(r=><div className="request-row"><Gift size={17}/>{r}<span>На проверке</span></div>):<div className="empty-state">Пока нет заявок. Самое время выбрать награду ♡</div>}</>}
   </main>
   <nav className="bottom-nav">{nav.map(n=><button className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span></button>)}</nav>
   <button className="photos-shortcut" onClick={()=>setTab('photos')} aria-label="Наши фото"><ImageIcon size={17}/></button>
