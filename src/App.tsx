@@ -127,8 +127,6 @@ useEffect(()=>{
     })
     .catch(error=>console.error('Admin check failed:',error));
 },[isUnlocked]);
-   })
-   .then(async response=>{
     if(!response.ok) throw new Error('Could not load saved state');
     const data=await response.json();
 
