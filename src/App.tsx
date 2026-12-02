@@ -423,7 +423,43 @@ const claimGift=async(g:typeof gifts[number])=>{
 
  const visibleTasks=useMemo(()=>tasks.filter(t=>filter==='Все'||t.tag===filter),[tasks,filter]);
  const nav=[{id:'home' as Tab,label:'Главная',icon:House},{id:'tasks' as Tab,label:'Задания',icon:ClipboardList},{id:'shop' as Tab,label:'Магазин',icon:ShoppingBag},{id:'achievements' as Tab,label:'Награды',icon:Trophy},{id:'profile' as Tab,label:'Профиль',icon:UserRound}];
- return <div className="app">
+if(!accessChecked || !isUnlocked){
+  return <div className="app">
+    <header className="header">
+      <div className="brandmark"><Heart size={17}/></div>
+      <div className="brand">
+        <b>Amoria</b>
+        <span>НАШ МАЛЕНЬКИЙ МИР</span>
+      </div>
+    </header>
+    <main>
+      <section className="welcome">
+        <div className="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</div>
+        <h1>Только для нас <span>♡</span></h1>
+        <p>{!accessChecked?'Проверяем доступ…':'Введи наш общий пароль, чтобы открыть Amoria.'}</p>
+        {accessChecked&&(
+          <>
+            <input
+              type="password"
+              value={accessPassword}
+              onChange={e=>setAccessPassword(e.target.value)}
+              placeholder="Наш пароль"
+            />
+            <button
+              className="task-action"
+              onClick={unlockApp}
+              disabled={accessLoading}
+            >
+              {accessLoading?'Проверяем…':'Открыть Amoria ♡'}
+            </button>
+          </>
+        )}
+        {accessError&&<p>{accessError}</p>}
+      </section>
+    </main>
+  </div>;
+}
+  return <div className="app">
   <header className="header"><div className="brandmark"><Heart size={17}/></div><div className="brand"><b>Amoria</b><span>НАШ МАЛЕНЬКИЙ МИР</span></div><button className="icon-btn" onClick={()=>showToast('Уведомления появятся здесь')}><Bell size={18}/></button></header>
   <main>
    {tab==='home'&&<><section className="welcome"><div className="eyebrow">ТВОЁ ПРОСТРАНСТВО</div><h1>Привет, {telegramName} <span>♡</span></h1><p>Маленькие задания. Приятные сюрпризы. Много поводов улыбнуться.</p><div className="welcome-bottom"><div><small>ТВОЙ БАЛАНС</small><strong><Coins size={22}/>{balance.toLocaleString('ru-RU')} <em>монет</em></strong></div><div className="level"><span>УРОВЕНЬ 3</span><b>750 / 1 000 XP</b><div className="bar"><i style={{width:'75%'}}/></div></div></div></section>
