@@ -322,16 +322,36 @@ app.post('/api/admin/gifts', requireTelegram, requireAdmin, async (req, res) => 
     res.status(500).json({ok:false,error:'Не удалось добавить подарок'});
   }
 });
-app.get('/api/admin/state', requireTelegram, requireAdmin, async (req, res) => {
-  try {
-    const result = await pool.query(
-      'SELECT state FROM user_app_state WHERE telegram_user_id = $1',
-      [SHARED_ID]
-    );
-    res.json({ok:true,state:result.rows[0]?.state ?? DEFAULT_STATE});
-  } catch (error) {
-    res.status(500).json({ok:false,error:'Could not load admin state'});
   }
+});
+
+app.post('/api/admin/gifts/:id/delete', requireTelegram, requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ok:false,error:'Некорректный ID подарка'});
+  }
+
+  try {
+    const state = await updateSharedState(current => {
+      current.gifts ||= [];
+      const exists = current.gifts.some(g => Number(g.id) === id);
+
+      if (!exists) {
+        throw new Error('Подарок не найден');
+      }
+
+      current.gifts = current.gifts.filter(g => Number(g.id) !== id);
+      return current;
+    });
+
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(500).json({ok:false,error:'Не удалось удалить подарок'});
+  }
+});
+
+app.get('/api/admin/state',
 });
 
 app.post('/api/admin/tasks', requireTelegram, requireAdmin, async (req, res) => {
