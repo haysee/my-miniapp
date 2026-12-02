@@ -36,7 +36,11 @@ const [newTaskDescription,setNewTaskDescription]=useState('');
 const [newTaskReward,setNewTaskReward]=useState('100');
 const [newTaskTag,setNewTaskTag]=useState('Лёгкое');
 const [topUpAmount,setTopUpAmount]=useState('100');
-
+const [newGiftName,setNewGiftName]=useState('');
+const [newGiftDesc,setNewGiftDesc]=useState('');
+const [newGiftPrice,setNewGiftPrice]=useState('500');
+const [newGiftEmoji,setNewGiftEmoji]=useState('🎁');
+const [newGiftType,setNewGiftType]=useState('Подарки');
 useEffect(()=>{
   const initData=window.Telegram?.WebApp?.initData;
   if(!initData) return;
