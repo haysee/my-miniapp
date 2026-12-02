@@ -152,7 +152,7 @@ const unlockApp=async()=>{
     const stateResponse=await fetch('/api/state',{
       headers:{'x-telegram-init-data':initData}
     });
-    if(!stateResponse.ok) throw new Error('Пароль принят, но не удалось загрузить данные');
+    if(!stateResponse.ok) throw new Error('Ошибка загрузки: HTTP '+stateResponse.status);
     const stateData=await stateResponse.json();
     if(stateData.state){
       if(Number.isFinite(stateData.state.balance)) setBalance(stateData.state.balance);
