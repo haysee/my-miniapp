@@ -250,6 +250,34 @@ app.post('/api/gifts/claim', requireTelegram, async (req, res) => {
       error:error.message || 'Не удалось оформить заявку'
     });
   }
+});app.post('/api/admin/gifts/:id/complete', requireTelegram, requireAdmin, async (req, res) => {
+  try {
+    const state = await updateSharedState(current => {
+      current.giftRequests ||= [];
+
+      const gift = current.giftRequests.find(
+        g => g.id === Number(req.params.id)
+      );
+
+      if (!gift) {
+        const error = new Error('Заявка не найдена');
+        error.status = 404;
+        throw error;
+      }
+
+      gift.status = 'done';
+      gift.completedAt = new Date().toISOString();
+
+      return current;
+    });
+
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(error.status || 500).json({
+      ok:false,
+      error:error.message || 'Не удалось обновить заявку'
+    });
+  }
 });
 
 app.get('/api/admin/state', requireTelegram, requireAdmin, async (req, res) => {
