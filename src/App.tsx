@@ -17,13 +17,14 @@ const initialTasks:Task[]=[
 {id:3,title:'Устроить совместную прогулку',description:'Хотя бы 20 минут только для нас',reward:200,tag:'Вместе',status:'new'},
 {id:4,title:'Написать, за что ты меня любишь',description:'Можно коротко. Главное — от сердца',reward:300,tag:'Особенное',status:'new'}
 ];
-const gifts=[{id:1,name:'Букет цветов',desc:'Цветы, которые выберешь ты',price:500,emoji:'💐',type:'Подарки'},{id:2,name:'Кофе и десерт',desc:'Твой любимый заказ',price:750,emoji:'☕',type:'Подарки'},{id:3,name:'Мягкая игрушка',desc:'Маленький уютный подарок',price:1000,emoji:'🧸',type:'Подарки'},{id:4,name:'Свидание-сюрприз',desc:'Вечер, который я организую',price:1500,emoji:'🥂',type:'Желания'},{id:5,name:'Перевод денег',desc:'Денежная награда — после подтверждения',price:3000,emoji:'♡',type:'Деньги'}];
+const initialGifts=[{id:1,name:'Букет цветов',desc:'Цветы, которые выберешь ты',price:500,emoji:'💐',type:'Подарки'},{id:2,name:'Кофе и десерт',desc:'Твой любимый заказ',price:750,emoji:'☕',type:'Подарки'},{id:3,name:'Мягкая игрушка',desc:'Маленький уютный подарок',price:1000,emoji:'🧸',type:'Подарки'},{id:4,name:'Свидание-сюрприз',desc:'Вечер, который я организую',price:1500,emoji:'🥂',type:'Желания'},{id:5,name:'Перевод денег',desc:'Денежная награда — после подтверждения',price:3000,emoji:'♡',type:'Деньги'}];
 export default function App(){
 const telegramName=window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name || 'любимая';
 
 const [tab,setTab]=useState<Tab>('home');
  const [balance,setBalance]=useState(1250);
  const [tasks,setTasks]=useState(initialTasks);
+  const [gifts,setGifts]=useState(initialGifts);
  const [requests,setRequests]=useState<string[]>([]);
  const [cloudReady,setCloudReady]=useState(false);
  const [isAdmin,setIsAdmin]=useState(false);
