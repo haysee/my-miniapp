@@ -215,7 +215,43 @@ const addTask=async()=>{
 };
 
 
- const claimGift=(g:typeof gifts[number])=>{if(balance<g.price){showToast('Пока не хватает монет');return;}setBalance(b=>b-g.price);setRequests(r=>[...r,g.name]);showToast('Заявка отправлена — скоро будет сюрприз ♡')};
+
+const claimGift=async(g:typeof gifts[number])=>{
+  const initData=window.Telegram?.WebApp?.initData;
+
+  if(!initData){
+    showToast('Открой Amoria через Telegram ♡');
+    return;
+  }
+
+  try{
+    const response=await fetch('/api/gifts/claim',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-telegram-init-data':initData
+      },
+      body:JSON.stringify({giftId:g.id})
+    });
+
+    const data=await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || 'Не удалось оформить заявку');
+    }
+
+    if(data.state){
+      setBalance(data.state.balance);
+      setTasks(data.state.tasks || []);
+      setRequests(data.state.requests || []);
+    }
+
+    showToast('Заявка на подарок отправлена ♡');
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка покупки');
+  }
+};
+
  const visibleTasks=useMemo(()=>tasks.filter(t=>filter==='Все'||t.tag===filter),[tasks,filter]);
  const nav=[{id:'home' as Tab,label:'Главная',icon:House},{id:'tasks' as Tab,label:'Задания',icon:ClipboardList},{id:'shop' as Tab,label:'Магазин',icon:ShoppingBag},{id:'achievements' as Tab,label:'Награды',icon:Trophy},{id:'profile' as Tab,label:'Профиль',icon:UserRound}];
  return <div className="app">
