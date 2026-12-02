@@ -177,6 +177,43 @@ const topUpBalance=async()=>{
   }
 };
 
+const addTask=async()=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  const reward=Number(newTaskReward);
+  if(!initData || !newTaskTitle.trim() || !Number.isInteger(reward) || reward<=0){
+    showToast('Проверь название и награду');
+    return;
+  }
+  try{
+    const response=await fetch('/api/admin/tasks',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-telegram-init-data':initData
+      },
+      body:JSON.stringify({
+        title:newTaskTitle,
+        description:newTaskDescription,
+        reward,
+        tag:newTaskTag
+      })
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Не удалось добавить задание');
+    if(data.state){
+      setTasks(data.state.tasks || []);
+      setAdminTasks(data.state.tasks || []);
+      setBalance(data.state.balance);
+    }
+    setNewTaskTitle('');
+    setNewTaskDescription('');
+    setNewTaskReward('100');
+    showToast('Новое задание добавлено ♡');
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка добавления');
+  }
+};
+
 
  const claimGift=(g:typeof gifts[number])=>{if(balance<g.price){showToast('Пока не хватает монет');return;}setBalance(b=>b-g.price);setRequests(r=>[...r,g.name]);showToast('Заявка отправлена — скоро будет сюрприз ♡')};
  const visibleTasks=useMemo(()=>tasks.filter(t=>filter==='Все'||t.tag===filter),[tasks,filter]);
