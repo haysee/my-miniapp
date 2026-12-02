@@ -19,6 +19,7 @@ const [tab,setTab]=useState<Tab>('home');
  const [tasks,setTasks]=useState(initialTasks);
  const [requests,setRequests]=useState<string[]>([]);
  const [cloudReady,setCloudReady]=useState(false);
+ const [isAdmin,setIsAdmin]=useState(false);
 const [adminOpen,setAdminOpen]=useState(false);
 const [adminTasks,setAdminTasks]=useState<Task[]>([]);
 const [newTaskTitle,setNewTaskTitle]=useState('');
