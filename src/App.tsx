@@ -417,13 +417,16 @@ const claimGift=async(g:typeof gifts[number])=>{
 
     <div className="section-title"><h2>Каталог подарков</h2></div>
     {gifts.map(g=>(
-      <div className="request-row" key={g.id}>
-        <div>
-          <b>{g.emoji} {g.name}</b>
-          <p>{g.desc} · {g.price} монет · {g.type}</p>
-        </div>
-      </div>
-    ))}
+  <div className="request-row" key={g.id}>
+    <div>
+      <b>{g.emoji} {g.name}</b>
+      <p>{g.desc} · {g.price} монет · {g.type}</p>
+    </div>
+    <button className="task-action" onClick={()=>deleteGift(g.id)}>
+      Удалить
+    </button>
+  </div>
+))}
     <div className="section-title"><h2>Добавить задание</h2></div>
     <input value={newTaskTitle} onChange={e=>setNewTaskTitle(e.target.value)} placeholder="Название задания"/>
     <textarea value={newTaskDescription} onChange={e=>setNewTaskDescription(e.target.value)} placeholder="Описание задания"/>
