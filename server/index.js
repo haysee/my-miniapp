@@ -173,6 +173,14 @@ function requireTelegram(req, res, next) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
 
+  if (!hasValidAccessSession(req, user)) {
+    return res.status(403).json({
+      ok: false,
+      locked: true,
+      error: 'Password required'
+    });
+  }
+
   req.telegramUser = user;
   next();
 }
