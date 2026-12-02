@@ -274,8 +274,8 @@ const addTask=async()=>{
     <input type="number" value={topUpAmount} onChange={e=>setTopUpAmount(e.target.value)} placeholder="Количество монет"/>
     <button className="task-action" onClick={topUpBalance}>Начислить монеты</button>
   </section>
-</>)}
- )}<div className="profile-card"><div className="profile-avatar">♡</div><h2>{telegramName}</h2><p>Участница Amoria с любовью</p><div className="profile-stats"><div><b>{balance.toLocaleString('ru-RU')}</b><small>монет</small></div><div><b>3</b><small>уровень</small></div><div><b>{completed}</b><small>заданий</small></div></div></div><div className="section-title"><h2>Заявки и награды</h2></div>{requests.length?requests.map(r=><div className="request-row"><Gift size={17}/>{r}<span>На проверке</span></div>):<div className="empty-state">Пока нет заявок. Самое время выбрать награду ♡</div>}</>}
+)}
+</>)}<div className="profile-card"><div className="profile-avatar">♡</div><h2>{telegramName}</h2><p>Участница Amoria с любовью</p><div className="profile-stats"><div><b>{balance.toLocaleString('ru-RU')}</b><small>монет</small></div><div><b>3</b><small>уровень</small></div><div><b>{completed}</b><small>заданий</small></div></div></div><div className="section-title"><h2>Заявки и награды</h2></div>{requests.length?requests.map(r=><div className="request-row"><Gift size={17}/>{r}<span>На проверке</span></div>):<div className="empty-state">Пока нет заявок. Самое время выбрать награду ♡</div>}</>}
   </main>
   <nav className="bottom-nav">{nav.map(n=><button className={tab===n.id?'active':''} onClick={()=>setTab(n.id)}><n.icon size={18}/><span>{n.label}</span></button>)}</nav>
   <button className="photos-shortcut" onClick={()=>setTab('photos')} aria-label="Наши фото"><ImageIcon size={17}/></button>
