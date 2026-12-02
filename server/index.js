@@ -286,7 +286,42 @@ app.post('/api/gifts/claim', requireTelegram, async (req, res) => {
     });
   }
 });
+app.post('/api/admin/gifts', requireTelegram, requireAdmin, async (req, res) => {
+  const {name, desc, price, emoji, type} = req.body || {};
 
+  if (
+    typeof name !== 'string' || !name.trim() ||
+    typeof desc !== 'string' ||
+    !Number.isInteger(price) || price < 1 || price > 1000000 ||
+    typeof emoji !== 'string' ||
+    !['Подарки', 'Желания', 'Деньги'].includes(type)
+  ) {
+    return res.status(400).json({ok:false,error:'Проверь поля подарка'});
+  }
+
+  try {
+    const state = await updateSharedState(current => {
+      current.gifts ||= [];
+
+      const id = Math.max(0, ...current.gifts.map(g => Number(g.id) || 0)) + 1;
+
+      current.gifts.push({
+        id,
+        name: name.trim(),
+        desc: desc.trim(),
+        price,
+        emoji: emoji.trim() || '♡',
+        type
+      });
+
+      return current;
+    });
+
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(500).json({ok:false,error:'Не удалось добавить подарок'});
+  }
+});
 app.get('/api/admin/state', requireTelegram, requireAdmin, async (req, res) => {
   try {
     const result = await pool.query(
