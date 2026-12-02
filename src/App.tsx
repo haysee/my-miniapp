@@ -47,6 +47,75 @@ const [newGiftPrice,setNewGiftPrice]=useState('500');
 const [newGiftEmoji,setNewGiftEmoji]=useState('🎁');
 const [newGiftType,setNewGiftType]=useState('Подарки');
 useEffect(()=>{
+  const webApp=window.Telegram?.WebApp;
+
+  if(!webApp){
+    setAccessError('Открой Amoria через Telegram ♡');
+    setAccessChecked(true);
+    return;
+  }
+
+  webApp.ready();
+  webApp.expand();
+
+  const initData=webApp.initData;
+
+  if(!initData){
+    setAccessError('Открой Amoria через Telegram ♡');
+    setAccessChecked(true);
+    return;
+  }
+
+  const checkAccess=async()=>{
+    try{
+      const authResponse=await fetch('/api/auth/telegram',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({initData})
+      });
+
+      if(!authResponse.ok){
+        throw new Error('Не удалось проверить Telegram');
+      }
+
+      const response=await fetch('/api/state',{
+        headers:{'x-telegram-init-data':initData}
+      });
+
+      if(response.status===403){
+        setIsUnlocked(false);
+        return;
+      }
+
+      if(!response.ok){
+        throw new Error('Не удалось загрузить данные');
+      }
+
+      const data=await response.json();
+
+      if(data.state){
+        if(Number.isFinite(data.state.balance)) setBalance(data.state.balance);
+        if(Array.isArray(data.state.tasks)) setTasks(data.state.tasks);
+        if(Array.isArray(data.state.requests)) setRequests(data.state.requests);
+        if(Array.isArray(data.state.giftRequests)) setGiftRequests(data.state.giftRequests);
+        if(Array.isArray(data.state.gifts)) setGifts(data.state.gifts);
+      }
+
+      setIsUnlocked(true);
+      setCloudReady(true);
+    }catch(error){
+      setAccessError(error instanceof Error ? error.message : 'Ошибка подключения');
+    }finally{
+      setAccessChecked(true);
+    }
+  };
+
+  checkAccess();
+},[]);
+
+useEffect(()=>{
+  if(!isUnlocked) return;
+
   const initData=window.Telegram?.WebApp?.initData;
   if(!initData) return;
 
@@ -57,27 +126,7 @@ useEffect(()=>{
       if(response.ok) setIsAdmin(true);
     })
     .catch(error=>console.error('Admin check failed:',error));
-},[]);
- 
- useEffect(()=>{
-  const webApp=window.Telegram?.WebApp;
-  if(!webApp) return;
-  webApp.ready();
-  webApp.expand();
-  if(!webApp.initData) return;
-
-  const initData=webApp.initData;
-
-  fetch('/api/auth/telegram',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({initData})
-  })
-   .then(response=>{
-    if(!response.ok) throw new Error('Telegram authentication failed');
-    return fetch('/api/state',{
-     headers:{'x-telegram-init-data':initData}
-    });
+},[isUnlocked]);
    })
    .then(async response=>{
     if(!response.ok) throw new Error('Could not load saved state');
