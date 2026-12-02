@@ -135,8 +135,7 @@ useEffect(()=>{
  const progress=Math.min(100,Math.round((completed/5)*100));
  const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2300)};
 
-const submitTask=async(id:number)=>{
-  const unlockApp=async()=>{
+const unlockApp=async()=>{
   const initData=window.Telegram?.WebApp?.initData;
   if(!initData){setAccessError('Открой Amoria через Telegram ♡');return;}
   if(!accessPassword){setAccessError('Введи пароль');return;}
@@ -171,6 +170,8 @@ const submitTask=async(id:number)=>{
     setAccessLoading(false);
   }
 };
+
+const submitTask=async(id:number)=>{
   const initData=window.Telegram?.WebApp?.initData;
   if(!initData){
     showToast('Открой Amoria через Telegram ♡');
