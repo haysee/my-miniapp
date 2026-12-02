@@ -127,20 +127,6 @@ useEffect(()=>{
     })
     .catch(error=>console.error('Admin check failed:',error));
 },[isUnlocked]);
-    if(!response.ok) throw new Error('Could not load saved state');
-    const data=await response.json();
-
-    if(data.state){
-     if(Number.isFinite(data.state.balance)) setBalance(data.state.balance);
-     if(Array.isArray(data.state.tasks)) setTasks(data.state.tasks);
-     if(Array.isArray(data.state.requests)) setRequests(data.state.requests);
-      if(Array.isArray(data.state.giftRequests)) setGiftRequests(data.state.giftRequests);
-      if(Array.isArray(data.state.gifts)) setGifts(data.state.gifts);
-    }
-    setCloudReady(true);
-   })
-   .catch(error=>console.error('Amoria cloud load failed:',error));
- },[]);
 
 
  const [filter,setFilter]=useState('Все'); const [shopFilter,setShopFilter]=useState('Все');
