@@ -370,6 +370,27 @@ const claimGift=async(g:typeof gifts[number])=>{
     )) : <p className="empty-state">Пока нет заданий на проверке ♡</p>}
 <h3>Заявки на подарки</h3>
 {giftRequests.length ? giftRequests.map(g=>(
+  <div className="section-title"><h2>Добавить подарок</h2></div>
+<input value={newGiftName} onChange={e=>setNewGiftName(e.target.value)} placeholder="Название подарка"/>
+<textarea value={newGiftDesc} onChange={e=>setNewGiftDesc(e.target.value)} placeholder="Описание подарка"/>
+<input value={newGiftEmoji} onChange={e=>setNewGiftEmoji(e.target.value)} placeholder="Эмодзи"/>
+<input type="number" value={newGiftPrice} onChange={e=>setNewGiftPrice(e.target.value)} placeholder="Цена в монетах"/>
+<select value={newGiftType} onChange={e=>setNewGiftType(e.target.value)}>
+  <option>Подарки</option>
+  <option>Желания</option>
+  <option>Деньги</option>
+</select>
+<button className="task-action" onClick={addGift}>Добавить подарок</button>
+
+<div className="section-title"><h2>Каталог подарков</h2></div>
+{gifts.map(g=>(
+  <div className="request-row" key={g.id}>
+    <div>
+      <b>{g.emoji} {g.name}</b>
+      <p>{g.desc} · {g.price} монет · {g.type}</p>
+    </div>
+  </div>
+))}
   <div className="request-row" key={g.id}>
     <div>
       <b>{g.name}</b>
