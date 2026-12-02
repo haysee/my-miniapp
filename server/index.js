@@ -41,7 +41,6 @@ function validateTelegramInitData(initData, botToken) {
   if (!user?.id) return null;
   return {id:user.id,first_name:user.first_name || '',username:user.username || null,auth_date:authDate};
 }
-}
 
 const ACCESS_SESSION_SECONDS = 7 * 24 * 60 * 60;
 
