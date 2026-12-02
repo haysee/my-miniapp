@@ -320,7 +320,20 @@ const claimGift=async(g:typeof gifts[number])=>{
         <button className="task-action" onClick={()=>approveTask(t.id)}>Одобрить</button>
       </div>
     )) : <p className="empty-state">Пока нет заданий на проверке ♡</p>}
-
+<h3>Заявки на подарки</h3>
+{giftRequests.length ? giftRequests.map(g=>(
+  <div className="request-row" key={g.id}>
+    <div>
+      <b>{g.name}</b>
+      <p>{g.price} монет · {g.userName || 'Пользователь'}</p>
+    </div>
+    {g.status==='pending' ? (
+      <button className="task-action" onClick={()=>completeGift(g.id)}>
+        Выполнено
+      </button>
+    ) : <span>Готово ♡</span>}
+  </div>
+)) : <p className="empty-state">Пока нет заявок на подарки ♡</p>}
     <div className="section-title"><h2>Добавить задание</h2></div>
     <input value={newTaskTitle} onChange={e=>setNewTaskTitle(e.target.value)} placeholder="Название задания"/>
     <textarea value={newTaskDescription} onChange={e=>setNewTaskDescription(e.target.value)} placeholder="Описание задания"/>
