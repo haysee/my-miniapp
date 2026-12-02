@@ -198,6 +198,60 @@ app.post('/api/tasks/:id/submit', requireTelegram, async (req, res) => {
   }
 });
 
+const GIFT_CATALOG = [
+  {id:1,name:'Букет цветов',price:500},
+  {id:2,name:'Кофе и десерт',price:750},
+  {id:3,name:'Мягкая игрушка',price:1000},
+  {id:4,name:'Свидание-сюрприз',price:1500},
+  {id:5,name:'Перевод денег',price:3000}
+];
+
+app.post('/api/gifts/claim', requireTelegram, async (req, res) => {
+  const gift = GIFT_CATALOG.find(g => g.id === Number(req.body?.giftId));
+
+  if (!gift) {
+    return res.status(400).json({ok:false,error:'Подарок не найден'});
+  }
+
+  try {
+    const state = await updateSharedState(current => {
+      if (current.balance < gift.price) {
+        const error = new Error('Пока не хватает монет');
+        error.status = 400;
+        throw error;
+      }
+
+      current.giftRequests ||= [];
+
+      const id = Math.max(
+        0,
+        ...current.giftRequests.map(r => Number(r.id) || 0)
+      ) + 1;
+
+      current.balance -= gift.price;
+
+      current.giftRequests.push({
+        id,
+        giftId: gift.id,
+        name: gift.name,
+        price: gift.price,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        userName: req.telegramUser.first_name
+      });
+
+      return current;
+    });
+
+    res.json({ok:true,state});
+  } catch (error) {
+    res.status(error.status || 500).json({
+      ok:false,
+      error:error.message || 'Не удалось оформить заявку'
+    });
+  }
+});
+
 app.get('/api/admin/state', requireTelegram, requireAdmin, async (req, res) => {
   try {
     const result = await pool.query(
