@@ -208,14 +208,20 @@ app.post('/api/tasks/:id/submit', requireTelegram, async (req, res) => {
 
 
 app.post('/api/gifts/claim', requireTelegram, async (req, res) => {
-  const gift = GIFT_CATALOG.find(g => g.id === Number(req.body?.giftId));
-
-  if (!gift) {
-    return res.status(400).json({ok:false,error:'Подарок не найден'});
-  }
-
   try {
     const state = await updateSharedState(current => {
+      current.gifts ||= [];
+
+      const gift = current.gifts.find(
+        g => g.id === Number(req.body?.giftId)
+      );
+
+      if (!gift) {
+        const error = new Error('Подарок не найден');
+        error.status = 404;
+        throw error;
+      }
+
       if (current.balance < gift.price) {
         const error = new Error('Пока не хватает монет');
         error.status = 400;
@@ -251,6 +257,7 @@ app.post('/api/gifts/claim', requireTelegram, async (req, res) => {
       error:error.message || 'Не удалось оформить заявку'
     });
   }
+});
 });app.post('/api/admin/gifts/:id/complete', requireTelegram, requireAdmin, async (req, res) => {
   try {
     const state = await updateSharedState(current => {
