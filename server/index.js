@@ -160,7 +160,7 @@ app.post('/api/access/unlock', (req, res) => {
 
   res.setHeader(
     'Set-Cookie',
-    `amoria_access=${userId}.${expires}.${signature}; Max-Age=${ACCESS_SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Strict`
+    `amoria_access=${userId}.${expires}.${signature}; Max-Age=${ACCESS_SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=None`
   );
 
   res.json({ok:true});
