@@ -322,8 +322,7 @@ app.post('/api/admin/gifts', requireTelegram, requireAdmin, async (req, res) => 
     res.status(500).json({ok:false,error:'Не удалось добавить подарок'});
   }
 });
-  }
-});
+
 
 app.post('/api/admin/gifts/:id/delete', requireTelegram, requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
