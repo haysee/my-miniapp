@@ -127,6 +127,7 @@ const loadAdminState=async()=>{
     if(data.state){
       setAdminTasks(data.state.tasks || []);
       setGiftRequests(data.state.giftRequests || []);
+      setGifts(data.state.gifts || []);
       setBalance(data.state.balance);
       setTasks(data.state.tasks || []);
       setRequests(data.state.requests || []);
