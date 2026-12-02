@@ -248,7 +248,48 @@ const addTask=async()=>{
   }
 };
 
+const addGift=async()=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  const price=Number(newGiftPrice);
 
+  if(!initData || !newGiftName.trim() || !Number.isInteger(price) || price<=0){
+    showToast('Проверь название и цену подарка');
+    return;
+  }
+
+  try{
+    const response=await fetch('/api/admin/gifts',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-telegram-init-data':initData
+      },
+      body:JSON.stringify({
+        name:newGiftName,
+        desc:newGiftDesc,
+        price,
+        emoji:newGiftEmoji,
+        type:newGiftType
+      })
+    });
+
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Не удалось добавить подарок');
+
+    if(data.state){
+      setGifts(data.state.gifts || []);
+    }
+
+    setNewGiftName('');
+    setNewGiftDesc('');
+    setNewGiftPrice('500');
+    setNewGiftEmoji('🎁');
+    setNewGiftType('Подарки');
+    showToast('Новый подарок добавлен ♡');
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка добавления');
+  }
+};
 
 const claimGift=async(g:typeof gifts[number])=>{
   const initData=window.Telegram?.WebApp?.initData;
