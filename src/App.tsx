@@ -233,7 +233,7 @@ const addTask=async()=>{
    {tab==='achievements'&&<><PageTitle eyebrow="ТВОИ МАЛЕНЬКИЕ ПОБЕДЫ" title="Достижения" subtitle="Каждый шаг заслуживает внимания."/><div className="achievement-hero"><div className="medal"><Heart size={30}/></div><div><small>ТВОЙ ТЕКУЩИЙ УРОВЕНЬ</small><h2>Нежная душа</h2><p>Уровень 3 · 750 / 1 000 XP</p></div></div>{[{e:'✦',n:'Первые шаги',d:'Выполни 5 заданий',p:'0 / 5',r:'+100 монет'},{e:'♡',n:'Романтик',d:'Открой 10 особенных заданий',p:'2 / 10',r:'+200 монет'},{e:'✧',n:'Коллекционер моментов',d:'Добавь 5 фотографий',p:'0 / 5',r:'+300 монет'}].map(a=><div className="achievement-row"><div className="achievement-icon">{a.e}</div><div className="achievement-copy"><b>{a.n}</b><p>{a.d}</p><small>{a.p}</small></div><strong>{a.r}</strong></div>)}</>}
    {tab==='photos'&&<><PageTitle eyebrow="НАША ИСТОРИЯ" title="Наши моменты" subtitle="Место для фотографий и воспоминаний."/><div className="photo-grid"><div className="photo-tile photo-one">♡<small>наши моменты</small></div><div className="photo-tile photo-two">✿</div><div className="photo-tile photo-three">☼</div><button className="add-photo" onClick={()=>showToast('Загрузка фото появится после подключения хранилища')}><Plus/> Добавить фото</button></div></>}
    {tab==='profile'&&<><PageTitle eyebrow="ТВОЙ ПРОФИЛЬ" title="Любимая ♡" subtitle="Главный человек этой маленькой вселенной."/>{isAdmin&&(
-  <button<>
+  <>
     className="task-action"
     onClick={()=>{
   setAdminOpen(true);
