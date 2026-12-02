@@ -155,7 +155,25 @@ const approveTask=async(id:number)=>{
     showToast(error instanceof Error ? error.message : 'Ошибка одобрения');
   }
 };
+const completeGift=async(id:number)=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData) return;
 
+  try{
+    const response=await fetch(`/api/admin/gifts/${id}/complete`,{
+      method:'POST',
+      headers:{'x-telegram-init-data':initData}
+    });
+
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Не удалось обновить заявку');
+
+    setGiftRequests(data.state.giftRequests || []);
+    showToast('Подарок отмечен выполненным ♡');
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка обновления');
+  }
+};
 const topUpBalance=async()=>{
   const initData=window.Telegram?.WebApp?.initData;
   const amount=Number(topUpAmount);
