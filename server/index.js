@@ -133,7 +133,7 @@ const DEFAULT_STATE = {
     {id:4,title:'Написать, за что ты меня любишь',description:'Можно коротко. Главное — от сердца',reward:300,tag:'Особенное',status:'new'}
   ],
    requests: [],
-  giftRequests: []
+  giftRequests: [],
   gifts: [
   {id:1,name:'Букет цветов',desc:'Цветы, которые выберешь ты',price:500,emoji:'💐',type:'Подарки'},
   {id:2,name:'Кофе и десерт',desc:'Твой любимый заказ',price:750,emoji:'☕',type:'Подарки'},
