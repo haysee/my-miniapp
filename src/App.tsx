@@ -124,6 +124,7 @@ const loadAdminState=async()=>{
     if(!response.ok) throw new Error(data.error || 'Ошибка загрузки');
     if(data.state){
       setAdminTasks(data.state.tasks || []);
+      setGiftRequests(data.state.giftRequests || []);
       setBalance(data.state.balance);
       setTasks(data.state.tasks || []);
       setRequests(data.state.requests || []);
