@@ -4,6 +4,13 @@ import {Heart,Coins,Gift,Check,Camera,Star,House,ClipboardList,ShoppingBag,Troph
 type Tab='home'|'tasks'|'shop'|'achievements'|'photos'|'profile';
 declare global { interface Window { Telegram?: { WebApp?: { initData:string; initDataUnsafe:{user?:{id:number;first_name:string;username?:string;photo_url?:string}}; ready:()=>void; expand:()=>void; colorScheme?:string; } } } }
 type Task={id:number;title:string;description:string;reward:number;tag:string;status:'new'|'pending'|'done';};
+type GiftRequest={
+  id:number;
+  name:string;
+  price:number;
+  status:'pending'|'done';
+  userName?:string;
+};
 const initialTasks:Task[]=[
 {id:1,title:'Приготовить любимый кофе',description:'Небольшой ритуал для хорошего утра',reward:100,tag:'Лёгкое',status:'new'},
 {id:2,title:'Отправить милое фото',description:'Поймать красивый момент сегодняшнего дня',reward:150,tag:'Нежность',status:'new'},
@@ -22,7 +29,8 @@ const [tab,setTab]=useState<Tab>('home');
  const [isAdmin,setIsAdmin]=useState(false);
 const [adminOpen,setAdminOpen]=useState(false);
 const [adminTasks,setAdminTasks]=useState<Task[]>([]);
-const [newTaskTitle,setNewTaskTitle]=useState('');
+const [giftRequests,setGiftRequests]=useState<GiftRequest[]>([]);
+ const [newTaskTitle,setNewTaskTitle]=useState('');
 const [newTaskDescription,setNewTaskDescription]=useState('');
 const [newTaskReward,setNewTaskReward]=useState('100');
 const [newTaskTag,setNewTaskTag]=useState('Лёгкое');
