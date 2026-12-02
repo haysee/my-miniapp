@@ -105,6 +105,26 @@ const submitTask=async(id:number)=>{
     showToast(error instanceof Error ? error.message : 'Ошибка отправки');
   }
 };
+const loadAdminState=async()=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData) return;
+  try{
+    const response=await fetch('/api/admin/state',{
+      headers:{'x-telegram-init-data':initData}
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Ошибка загрузки');
+    if(data.state){
+      setAdminTasks(data.state.tasks || []);
+      setBalance(data.state.balance);
+      setTasks(data.state.tasks || []);
+      setRequests(data.state.requests || []);
+    }
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка загрузки');
+  }
+};
+
 
  const claimGift=(g:typeof gifts[number])=>{if(balance<g.price){showToast('Пока не хватает монет');return;}setBalance(b=>b-g.price);setRequests(r=>[...r,g.name]);showToast('Заявка отправлена — скоро будет сюрприз ♡')};
  const visibleTasks=useMemo(()=>tasks.filter(t=>filter==='Все'||t.tag===filter),[tasks,filter]);
