@@ -290,7 +290,27 @@ const addGift=async()=>{
     showToast(error instanceof Error ? error.message : 'Ошибка добавления');
   }
 };
+const deleteGift=async(id:number)=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData) return;
 
+  if(!window.confirm('Удалить этот подарок из каталога?')) return;
+
+  try{
+    const response=await fetch(`/api/admin/gifts/${id}/delete`,{
+      method:'POST',
+      headers:{'x-telegram-init-data':initData}
+    });
+
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Не удалось удалить подарок');
+
+    setGifts(data.state.gifts || []);
+    showToast('Подарок удалён ♡');
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка удаления');
+  }
+};
 const claimGift=async(g:typeof gifts[number])=>{
   const initData=window.Telegram?.WebApp?.initData;
 
