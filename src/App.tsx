@@ -78,6 +78,7 @@ useEffect(()=>{
      if(Number.isFinite(data.state.balance)) setBalance(data.state.balance);
      if(Array.isArray(data.state.tasks)) setTasks(data.state.tasks);
      if(Array.isArray(data.state.requests)) setRequests(data.state.requests);
+      if(Array.isArray(data.state.gifts)) setGifts(data.state.gifts);
     }
     setCloudReady(true);
    })
