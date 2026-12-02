@@ -125,14 +125,15 @@ function requireAdmin(req, res, next) {
 const SHARED_ID = 'amoria_shared';
 
 const DEFAULT_STATE = {
-  balance: 1250,
+  balance: 0,
   tasks: [
     {id:1,title:'Приготовить любимый кофе',description:'Небольшой ритуал для хорошего утра',reward:100,tag:'Лёгкое',status:'new'},
     {id:2,title:'Отправить милое фото',description:'Поймать красивый момент сегодняшнего дня',reward:150,tag:'Нежность',status:'new'},
     {id:3,title:'Устроить совместную прогулку',description:'Хотя бы 20 минут только для нас',reward:200,tag:'Вместе',status:'new'},
     {id:4,title:'Написать, за что ты меня любишь',description:'Можно коротко. Главное — от сердца',reward:300,tag:'Особенное',status:'new'}
   ],
-  requests: []
+   requests: [],
+  giftRequests: []
 };
 
 async function updateSharedState(change) {
