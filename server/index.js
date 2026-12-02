@@ -132,7 +132,9 @@ app.post('/api/auth/telegram',(req,res)=>{
   const user=validateTelegramInitData(req.body?.initData,BOT_TOKEN);
   if(!user) return res.status(401).json({ok:false,error:'Invalid or expired Telegram initData'});
   return res.json({ok:true,user});
-  app.post('/api/access/unlock', (req, res) => {
+});
+
+app.post('/api/access/unlock', (req, res) => {
   const user = validateTelegramInitData(req.body?.initData, BOT_TOKEN);
 
   if (!user) {
@@ -163,7 +165,6 @@ app.post('/api/auth/telegram',(req,res)=>{
   );
 
   res.json({ok:true});
-});
 });
 function requireTelegram(req, res, next) {
   const initData = req.get('x-telegram-init-data') || '';
