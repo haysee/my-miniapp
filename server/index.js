@@ -351,7 +351,16 @@ app.post('/api/admin/gifts/:id/delete', requireTelegram, requireAdmin, async (re
   }
 });
 
-app.get('/api/admin/state',
+app.get('/api/admin/state', requireTelegram, requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT state FROM user_app_state WHERE telegram_user_id = $1',
+      [SHARED_ID]
+    );
+    res.json({ok:true,state:result.rows[0]?.state ?? DEFAULT_STATE});
+  } catch (error) {
+    res.status(500).json({ok:false,error:'Could not load admin state'});
+  }
 });
 
 app.post('/api/admin/tasks', requireTelegram, requireAdmin, async (req, res) => {
