@@ -9,6 +9,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3001);
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const ADMIN_TELEGRAM_ID = process.env.ADMIN_TELEGRAM_ID || '';
+const AMORIA_PASSWORD = process.env.AMORIA_PASSWORD || '';
 const DATABASE_URL = process.env.DATABASE_URL || '';
 const pool = DATABASE_URL
   ? new pg.Pool({
@@ -40,6 +41,38 @@ function validateTelegramInitData(initData, botToken) {
   if (!user?.id) return null;
   return {id:user.id,first_name:user.first_name || '',username:user.username || null,auth_date:authDate};
 }
+}
+
+const ACCESS_SESSION_SECONDS = 7 * 24 * 60 * 60;
+
+function createAccessSignature(userId, expires) {
+  return crypto
+    .createHmac('sha256', BOT_TOKEN)
+    .update(`amoria:${userId}:${expires}`)
+    .digest('hex');
+}
+
+function hasValidAccessSession(req, user) {
+  const cookies = req.headers.cookie || '';
+  const match = cookies.match(/(?:^|;\s*)amoria_access=([^;]+)/);
+  if (!match) return false;
+
+  const parts = match[1].split('.');
+  if (parts.length !== 3) return false;
+
+  const [userId, expiresText, signature] = parts;
+  const expires = Number(expiresText);
+
+  if (userId !== String(user.id) || !Number.isInteger(expires)) return false;
+  if (expires <= Math.floor(Date.now() / 1000)) return false;
+
+  const expected = createAccessSignature(userId, expires);
+  const a = Buffer.from(signature, 'hex');
+  const b = Buffer.from(expected, 'hex');
+
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 async function startTelegramPolling() {
   if (!BOT_TOKEN) return;
 
@@ -99,6 +132,38 @@ app.post('/api/auth/telegram',(req,res)=>{
   const user=validateTelegramInitData(req.body?.initData,BOT_TOKEN);
   if(!user) return res.status(401).json({ok:false,error:'Invalid or expired Telegram initData'});
   return res.json({ok:true,user});
+  app.post('/api/access/unlock', (req, res) => {
+  const user = validateTelegramInitData(req.body?.initData, BOT_TOKEN);
+
+  if (!user) {
+    return res.status(401).json({ok:false,error:'Открой Amoria через Telegram'});
+  }
+
+  if (!AMORIA_PASSWORD) {
+    return res.status(503).json({ok:false,error:'Пароль не настроен на сервере'});
+  }
+
+  const submitted = Buffer.from(String(req.body?.password || ''), 'utf8');
+  const expected = Buffer.from(AMORIA_PASSWORD, 'utf8');
+
+  if (
+    submitted.length !== expected.length ||
+    !crypto.timingSafeEqual(submitted, expected)
+  ) {
+    return res.status(401).json({ok:false,error:'Неверный пароль'});
+  }
+
+  const expires = Math.floor(Date.now() / 1000) + ACCESS_SESSION_SECONDS;
+  const userId = String(user.id);
+  const signature = createAccessSignature(userId, expires);
+
+  res.setHeader(
+    'Set-Cookie',
+    `amoria_access=${userId}.${expires}.${signature}; Max-Age=${ACCESS_SESSION_SECONDS}; Path=/; HttpOnly; Secure; SameSite=Strict`
+  );
+
+  res.json({ok:true});
+});
 });
 function requireTelegram(req, res, next) {
   const initData = req.get('x-telegram-init-data') || '';
