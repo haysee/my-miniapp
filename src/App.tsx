@@ -136,6 +136,41 @@ useEffect(()=>{
  const showToast=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(''),2300)};
 
 const submitTask=async(id:number)=>{
+  const unlockApp=async()=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData){setAccessError('Открой Amoria через Telegram ♡');return;}
+  if(!accessPassword){setAccessError('Введи пароль');return;}
+  setAccessLoading(true);
+  setAccessError('');
+  try{
+    const response=await fetch('/api/access/unlock',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData,password:accessPassword})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Не удалось открыть Amoria');
+    const stateResponse=await fetch('/api/state',{
+      headers:{'x-telegram-init-data':initData}
+    });
+    if(!stateResponse.ok) throw new Error('Пароль принят, но не удалось загрузить данные');
+    const stateData=await stateResponse.json();
+    if(stateData.state){
+      if(Number.isFinite(stateData.state.balance)) setBalance(stateData.state.balance);
+      if(Array.isArray(stateData.state.tasks)) setTasks(stateData.state.tasks);
+      if(Array.isArray(stateData.state.requests)) setRequests(stateData.state.requests);
+      if(Array.isArray(stateData.state.giftRequests)) setGiftRequests(stateData.state.giftRequests);
+      if(Array.isArray(stateData.state.gifts)) setGifts(stateData.state.gifts);
+    }
+    setIsUnlocked(true);
+    setCloudReady(true);
+    setAccessPassword('');
+  }catch(error){
+    setAccessError(error instanceof Error?error.message:'Ошибка разблокировки');
+  }finally{
+    setAccessLoading(false);
+  }
+};
   const initData=window.Telegram?.WebApp?.initData;
   if(!initData){
     showToast('Открой Amoria через Telegram ♡');
