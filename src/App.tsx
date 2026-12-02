@@ -147,6 +147,36 @@ const approveTask=async(id:number)=>{
   }
 };
 
+const topUpBalance=async()=>{
+  const initData=window.Telegram?.WebApp?.initData;
+  const amount=Number(topUpAmount);
+  if(!initData || !Number.isInteger(amount) || amount<=0){
+    showToast('Укажи корректное количество монет');
+    return;
+  }
+  try{
+    const response=await fetch('/api/admin/balance',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-telegram-init-data':initData
+      },
+      body:JSON.stringify({amount})
+    });
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error || 'Не удалось пополнить');
+    if(data.state){
+      setBalance(data.state.balance);
+      setTasks(data.state.tasks || []);
+      setAdminTasks(data.state.tasks || []);
+      setRequests(data.state.requests || []);
+    }
+    showToast(`Начислено ${amount} монет ♡`);
+  }catch(error){
+    showToast(error instanceof Error ? error.message : 'Ошибка пополнения');
+  }
+};
+
 
  const claimGift=(g:typeof gifts[number])=>{if(balance<g.price){showToast('Пока не хватает монет');return;}setBalance(b=>b-g.price);setRequests(r=>[...r,g.name]);showToast('Заявка отправлена — скоро будет сюрприз ♡')};
  const visibleTasks=useMemo(()=>tasks.filter(t=>filter==='Все'||t.tag===filter),[tasks,filter]);
